@@ -183,6 +183,10 @@ def add_farm_details(
 ):
     if current_user["role"] not in ["on_ground_officer", "farmer"]:
         raise HTTPException(status_code=403, detail="Unauthorized")
+    # Ownership check, mirroring the Sprint 7 upload-document fix: a farmer
+    # may only modify their own record. Officers may act for any farmer.
+    if current_user["role"] == "farmer" and current_user["user_id"] != farmer_id:
+        raise HTTPException(status_code=403, detail="Farmers may only edit their own farm details")
 
     farmer = db.query(Farmer).filter(Farmer.id == farmer_id).first()
     if not farmer:
